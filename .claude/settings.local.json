@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\siddi\\\\Desktop\\\\STACKWORK_PROJECTS\\\\websites\\\\oliver-wren\" -ErrorAction SilentlyContinue; if \\(-not \\(Test-Path \"C:\\\\Users\\\\siddi\\\\Desktop\\\\STACKWORK_PROJECTS\\\\websites\\\\oliver-wren\"\\)\\) { Write-Output \"Directory does not exist\" } else { Write-Output \"Directory exists\" })",
+      "PowerShell(Move-Item *)",
+      "PowerShell(New-Item *)",
+      "PowerShell(Invoke-WebRequest -Uri \"http://localhost:3000\" -UseBasicParsing -TimeoutSec 20 | Select-Object -ExpandProperty StatusCode 2>&1)",
+      "PowerShell(Get-NetTCPConnection *)",
+      "WebFetch(domain:unsplash.com)",
+      "Read(//c/Users/siddi/AppData/Local/Temp/claude/C--Users-siddi-Desktop-STACKWORK-PROJECTS-websites-oliver-wren/a2f9e186-3881-4f9f-adba-93ec47a69746/tasks/**)",
+      "Read(//c/Users/siddi/AppData/Local/Temp/uns//**)",
+      "PowerShell(Get-Item *)",
+      "Bash(npm run *)"
+    ]
+  }
+}
