@@ -1,6 +1,7 @@
 export default function Footer() {
   return (
     <footer
+      className="footer-inner"
       style={{
         background: "#07070A",
         padding: "48px 48px 40px",
@@ -40,7 +41,7 @@ export default function Footer() {
       </div>
 
       {/* Right */}
-      <div style={{ textAlign: "right" }}>
+      <div className="footer-right" style={{ textAlign: "right" }}>
         <p
           style={{
             fontFamily: "var(--font-body)",
@@ -72,7 +73,7 @@ export default function Footer() {
             margin: 0,
           }}
         >
-          © 2025 Oliver Wren. All rights reserved.
+          &copy; 2025 Oliver Wren. All rights reserved.
         </p>
       </div>
     </footer>

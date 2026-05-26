@@ -10,7 +10,8 @@
       "Read(//c/Users/siddi/AppData/Local/Temp/claude/C--Users-siddi-Desktop-STACKWORK-PROJECTS-websites-oliver-wren/a2f9e186-3881-4f9f-adba-93ec47a69746/tasks/**)",
       "Read(//c/Users/siddi/AppData/Local/Temp/uns//**)",
       "PowerShell(Get-Item *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(npx tsc *)"
     ]
   }
 }

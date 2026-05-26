@@ -74,12 +74,21 @@ export default function About() {
           .about-section {
             grid-template-columns: 1fr !important;
           }
+          .about-image-col {
+            min-height: 300px !important;
+          }
+          .about-right-col {
+            padding: 48px 24px !important;
+            border-left: none !important;
+            border-top: 1px solid #1C1C22 !important;
+          }
         }
       `}</style>
 
-      {/* Left column */}
+      {/* Left column — image */}
       <div
         ref={leftRef}
+        className="about-image-col"
         style={{
           position: "relative",
           overflow: "hidden",
@@ -91,8 +100,9 @@ export default function About() {
         {/* Background photograph */}
         <Image
           src="https://images.unsplash.com/photo-1633655442164-da26330e85b4?w=1200&q=80&fit=crop"
-          alt="Atelier"
+          alt="Oliver Wren Mayfair atelier — bespoke tailoring workroom"
           fill
+          sizes="(max-width: 768px) 100vw, 50vw"
           style={{ objectFit: "cover", objectPosition: "center" }}
           loading="lazy"
         />
@@ -148,6 +158,7 @@ export default function About() {
 
       {/* Right column */}
       <div
+        className="about-right-col"
         style={{
           background: "#0F0F14",
           padding: "80px 64px",
@@ -200,7 +211,7 @@ export default function About() {
           >
             Oliver Wren trained under two of Europe&apos;s most demanding couturiers
             before establishing his Mayfair atelier in 2009. His work is
-            characterised by a reluctance to speak — letting structure, weight,
+            characterised by a reluctance to speak &mdash; letting structure, weight,
             and fall do everything words cannot.
           </p>
 
@@ -215,7 +226,7 @@ export default function About() {
               marginTop: "20px",
             }}
           >
-            Every piece begins not with a sketch but with a silence — a moment
+            Every piece begins not with a sketch but with a silence &mdash; a moment
             held in the workroom before the first cut is made. This discipline
             has made WREN one of Britain&apos;s most quietly celebrated houses.
           </p>
@@ -231,7 +242,7 @@ export default function About() {
 
           <div
             data-animate
-            style={{ display: "flex", gap: "64px" }}
+            style={{ display: "flex", gap: "64px", flexWrap: "wrap" }}
           >
             {[
               { label: "Founded", value: "Est. 2009" },

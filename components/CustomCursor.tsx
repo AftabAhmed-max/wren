@@ -1,12 +1,22 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
+    // Detect touch/pointer-coarse devices — render nothing on those
+    if (
+      window.matchMedia("(pointer: coarse)").matches ||
+      "ontouchstart" in window
+    ) {
+      setIsTouch(true);
+      return;
+    }
+
     const dot = dotRef.current;
     const ring = ringRef.current;
     if (!dot || !ring) return;
@@ -56,10 +66,14 @@ export default function CustomCursor() {
     };
   }, []);
 
+  // Don't render on touch devices
+  if (isTouch) return null;
+
   return (
     <>
       <div
         ref={dotRef}
+        aria-hidden="true"
         style={{
           position: "fixed",
           width: "6px",
@@ -76,6 +90,7 @@ export default function CustomCursor() {
       />
       <div
         ref={ringRef}
+        aria-hidden="true"
         style={{
           position: "fixed",
           width: "32px",

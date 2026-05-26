@@ -47,6 +47,16 @@ body::after {
   box-sizing: border-box;
 }
 
+/* Touch/pointer-coarse: restore native cursor and hide custom one */
+@media (pointer: coarse) {
+  html {
+    cursor: auto;
+  }
+  * {
+    cursor: auto !important;
+  }
+}
+
 ::selection {
   background-color: #3B5C35;
   color: #E5E1D8;
@@ -94,4 +104,107 @@ body::after {
 .marquee-row:hover .marquee-left,
 .marquee-row:hover .marquee-right {
   animation-play-state: paused;
+}
+
+/* Press marquee: smaller font on mobile */
+@media (max-width: 768px) {
+  .marquee-left > span,
+  .marquee-right > span {
+    font-size: 14px !important;
+    margin: 0 24px !important;
+  }
+}
+
+/* ─── Hero mobile ─── */
+@media (max-width: 768px) {
+  .hero-cta {
+    bottom: 32px !important;
+    right: 50% !important;
+    transform: translateX(50%) !important;
+    left: auto !important;
+  }
+  .hero-scroll-indicator {
+    display: none !important;
+  }
+}
+
+/* ─── Footer mobile ─── */
+@media (max-width: 768px) {
+  .footer-inner {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 24px !important;
+    padding: 48px 24px 40px !important;
+  }
+  .footer-right {
+    text-align: left !important;
+  }
+}
+
+/* ─── Collections mobile ─── */
+@media (max-width: 768px) {
+  .collections-track {
+    flex-direction: column !important;
+    width: 100% !important;
+    padding: 0 24px 40px !important;
+    gap: 16px !important;
+  }
+  .collection-card {
+    width: 100% !important;
+    height: 420px !important;
+    flex-shrink: 1 !important;
+  }
+}
+
+/* ─── About mobile ─── */
+@media (max-width: 768px) {
+  .about-image-col {
+    min-height: 300px !important;
+  }
+  .about-right-col {
+    padding: 48px 24px !important;
+    border-left: none !important;
+    border-top: 1px solid #1C1C22 !important;
+  }
+}
+
+/* ─── Process mobile ─── */
+@media (max-width: 768px) {
+  #process {
+    padding: 80px 24px !important;
+  }
+}
+
+/* ─── Lookbook mobile ─── */
+@media (max-width: 768px) {
+  .lookbook-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .lookbook-item {
+    border-right: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .lookbook-item:nth-child(odd) {
+    padding-right: 16px !important;
+    border-right: 1px solid #1C1C22 !important;
+  }
+}
+@media (max-width: 480px) {
+  .lookbook-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .lookbook-item,
+  .lookbook-item:nth-child(odd) {
+    border-right: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
+/* ─── Stats mobile ─── */
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 }

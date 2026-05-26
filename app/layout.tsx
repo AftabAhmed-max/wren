@@ -21,7 +21,31 @@ const raleway = Raleway({
 
 export const metadata: Metadata = {
   title: "WREN — Oliver Wren, Mayfair London",
-  description: "A Mayfair atelier. Bespoke tailoring and couture by appointment.",
+  description:
+    "Oliver Wren is a London-based couture house founded in 2009, specialising in bespoke commissions, bridal couture, and occasion wear from our Mayfair atelier.",
+  keywords: [
+    "couture",
+    "bespoke tailoring",
+    "London fashion",
+    "Mayfair",
+    "Oliver Wren",
+    "bridal couture",
+    "occasion wear",
+    "fashion atelier",
+  ],
+  openGraph: {
+    title: "WREN — Oliver Wren, Mayfair London",
+    description:
+      "Couture from Mayfair, London. Bespoke commissions by appointment.",
+    type: "website",
+    siteName: "Oliver Wren",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WREN — Oliver Wren, Mayfair London",
+    description:
+      "Couture from Mayfair, London. Bespoke commissions by appointment.",
+  },
 };
 
 export default function RootLayout({

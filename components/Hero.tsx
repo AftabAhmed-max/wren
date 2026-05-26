@@ -92,8 +92,9 @@ export default function Hero() {
       <div style={{ position: "absolute", inset: 0 }}>
         <Image
           src="https://images.unsplash.com/photo-1709973540503-77d699279634?w=1920&q=80&fit=crop"
-          alt="Fashion editorial"
+          alt="Fashion editorial portrait — Oliver Wren hero"
           fill
+          sizes="100vw"
           style={{ objectFit: "cover", objectPosition: "center top" }}
           loading="eager"
           priority
@@ -107,6 +108,7 @@ export default function Hero() {
           }}
         />
       </div>
+
       {/* Bottom fade */}
       <div
         style={{
@@ -130,6 +132,8 @@ export default function Hero() {
           flexDirection: "column",
           alignItems: "center",
           paddingBottom: "80px",
+          paddingLeft: "24px",
+          paddingRight: "24px",
         }}
       >
         {/* Headline */}
@@ -137,7 +141,7 @@ export default function Hero() {
           ref={headlineRef}
           style={{
             fontFamily: "var(--font-display)",
-            fontSize: "clamp(120px, 18vw, 260px)",
+            fontSize: "clamp(80px, 18vw, 260px)",
             letterSpacing: "0.25em",
             fontWeight: 400,
             color: "#E5E1D8",
@@ -161,9 +165,10 @@ export default function Hero() {
             color: "#C4BFB8",
             opacity: 0,
             marginBottom: "32px",
+            textAlign: "center",
           }}
         >
-          Oliver Wren — Mayfair, London
+          Oliver Wren &mdash; Mayfair, London
         </div>
 
         {/* Line + Est */}
@@ -195,10 +200,11 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* CTA button — bottom right */}
+      {/* CTA button — bottom right on desktop, bottom-center on mobile */}
       <button
         ref={ctaRef}
         data-magnetic
+        className="hero-cta"
         style={{
           position: "absolute",
           bottom: "80px",
@@ -216,22 +222,24 @@ export default function Hero() {
           zIndex: 2,
           opacity: 0,
           transition: "border-color 0.3s ease, color 0.3s ease",
+          whiteSpace: "nowrap",
         }}
         onMouseEnter={(e) => {
-          (e.target as HTMLElement).style.borderColor = "#3B5C35";
-          (e.target as HTMLElement).style.color = "#3B5C35";
+          (e.currentTarget as HTMLElement).style.borderColor = "#3B5C35";
+          (e.currentTarget as HTMLElement).style.color = "#3B5C35";
         }}
         onMouseLeave={(e) => {
-          (e.target as HTMLElement).style.borderColor =
+          (e.currentTarget as HTMLElement).style.borderColor =
             "rgba(229,225,216,0.15)";
-          (e.target as HTMLElement).style.color = "#E5E1D8";
+          (e.currentTarget as HTMLElement).style.color = "#E5E1D8";
         }}
       >
         Enter the Atelier
       </button>
 
-      {/* Scroll indicator — bottom center */}
+      {/* Scroll indicator — bottom center; hidden on mobile */}
       <div
+        className="hero-scroll-indicator"
         style={{
           position: "absolute",
           bottom: "48px",

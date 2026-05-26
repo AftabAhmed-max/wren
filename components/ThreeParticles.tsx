@@ -9,11 +9,14 @@ export default function ThreeParticles() {
     const container = canvasRef.current;
     if (!container) return;
 
+    // Skip Three.js entirely on touch/mobile devices — saves battery and CPU
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+
     let animId: number;
-    let renderer: import("three").WebGLRenderer;
-    let scene: import("three").Scene;
-    let camera: import("three").PerspectiveCamera;
-    let particles: import("three").Points;
+    let renderer: import("three").WebGLRenderer | null = null;
+    let geometry: import("three").BufferGeometry | null = null;
+    let material: import("three").PointsMaterial | null = null;
+    let handleResize: (() => void) | null = null;
 
     const init = async () => {
       const THREE = await import("three");
@@ -27,9 +30,9 @@ export default function ThreeParticles() {
       renderer.setClearColor(0x000000, 0);
       container.appendChild(renderer.domElement);
 
-      scene = new THREE.Scene();
+      const scene = new THREE.Scene();
 
-      camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 1000);
+      const camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 1000);
       camera.position.z = 5;
 
       // Particles
@@ -44,10 +47,10 @@ export default function ThreeParticles() {
         velocities[i] = 0.002 + Math.random() * 0.004;
       }
 
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
 
-      const mat = new THREE.PointsMaterial({
+      material = new THREE.PointsMaterial({
         size: 0.025,
         color: new THREE.Color("#3B5C35"),
         transparent: true,
@@ -55,7 +58,7 @@ export default function ThreeParticles() {
         sizeAttenuation: true,
       });
 
-      particles = new THREE.Points(geo, mat);
+      const particles = new THREE.Points(geometry, material);
       scene.add(particles);
 
       const driftX = new Float32Array(count);
@@ -75,17 +78,17 @@ export default function ThreeParticles() {
           }
         }
         pos.needsUpdate = true;
-        renderer.render(scene, camera);
+        if (renderer) renderer.render(scene, camera);
       };
 
       animate();
 
-      const handleResize = () => {
+      handleResize = () => {
         const W2 = container.clientWidth || window.innerWidth;
         const H2 = container.clientHeight || window.innerHeight;
         camera.aspect = W2 / H2;
         camera.updateProjectionMatrix();
-        renderer.setSize(W2, H2);
+        if (renderer) renderer.setSize(W2, H2);
       };
       window.addEventListener("resize", handleResize);
     };
@@ -94,9 +97,14 @@ export default function ThreeParticles() {
 
     return () => {
       cancelAnimationFrame(animId);
-      if (renderer) renderer.dispose();
-      if (container && renderer?.domElement) {
-        container.removeChild(renderer.domElement);
+      if (handleResize) window.removeEventListener("resize", handleResize);
+      if (geometry) geometry.dispose();
+      if (material) material.dispose();
+      if (renderer) {
+        renderer.dispose();
+        if (container && renderer.domElement && container.contains(renderer.domElement)) {
+          container.removeChild(renderer.domElement);
+        }
       }
     };
   }, []);
@@ -104,6 +112,7 @@ export default function ThreeParticles() {
   return (
     <div
       ref={canvasRef}
+      aria-hidden="true"
       style={{
         width: "100%",
         height: "100%",

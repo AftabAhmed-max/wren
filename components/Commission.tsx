@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import dynamic from "next/dynamic";
 
@@ -19,25 +19,7 @@ export default function Commission() {
   );
   const [started, setStarted] = useState(false);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started) {
-          setStarted(true);
-          startScramble();
-        }
-      },
-      { threshold: 0.3 }
-    );
-
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, [started]);
-
-  const startScramble = () => {
+  const startScramble = useCallback(() => {
     const chars = FINAL_TEXT.split("");
     const totalDuration = 1800;
     const resolveDelay = totalDuration / chars.length;
@@ -46,7 +28,6 @@ export default function Commission() {
       const resolveAt = i * resolveDelay;
       const scrambleEnd = resolveAt + resolveDelay * 0.8;
 
-      // Random cycles
       let interval: ReturnType<typeof setInterval>;
       setTimeout(() => {
         interval = setInterval(() => {
@@ -78,7 +59,26 @@ export default function Commission() {
       if (ctaRef.current)
         gsap.to(ctaRef.current, { opacity: 1, y: 0, duration: 0.8 });
     }, totalDuration + 400);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (started) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setStarted(true);
+          startScramble();
+        }
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [started, startScramble]);
 
   return (
     <section
@@ -94,8 +94,11 @@ export default function Commission() {
         justifyContent: "center",
       }}
     >
-      {/* Three.js particles */}
-      <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+      {/* Three.js particles — skipped on touch devices inside ThreeParticles */}
+      <div
+        style={{ position: "absolute", inset: 0, zIndex: 0 }}
+        aria-hidden="true"
+      >
         <ThreeCanvas />
       </div>
 
@@ -112,7 +115,7 @@ export default function Commission() {
           ref={headlineRef}
           style={{
             fontFamily: "var(--font-display)",
-            fontSize: "clamp(40px, 6vw, 88px)",
+            fontSize: "clamp(32px, 6vw, 88px)",
             color: "#E5E1D8",
             fontWeight: 400,
             margin: 0,
@@ -159,12 +162,12 @@ export default function Commission() {
             willChange: "transform",
           }}
           onMouseEnter={(e) => {
-            (e.target as HTMLElement).style.background = "#3B5C35";
-            (e.target as HTMLElement).style.color = "#E5E1D8";
+            (e.currentTarget as HTMLElement).style.background = "#3B5C35";
+            (e.currentTarget as HTMLElement).style.color = "#E5E1D8";
           }}
           onMouseLeave={(e) => {
-            (e.target as HTMLElement).style.background = "transparent";
-            (e.target as HTMLElement).style.color = "#3B5C35";
+            (e.currentTarget as HTMLElement).style.background = "transparent";
+            (e.currentTarget as HTMLElement).style.color = "#3B5C35";
           }}
         >
           Begin

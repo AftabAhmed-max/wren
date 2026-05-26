@@ -57,6 +57,8 @@ export default function Lookbook() {
     const floating = floatingRef.current;
     if (!section || !floating) return;
 
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+
     const items = itemsRef.current.filter(Boolean);
 
     // Stagger in
@@ -77,19 +79,24 @@ export default function Lookbook() {
       }
     );
 
-    // Floating image cursor follow
-    const quickX = gsap.quickTo(floating, "x", { duration: 0.6, ease: "power3" });
-    const quickY = gsap.quickTo(floating, "y", { duration: 0.6, ease: "power3" });
+    let cleanupMouse: (() => void) | null = null;
 
-    const onMouseMove = (e: MouseEvent) => {
-      quickX(e.clientX - 140);
-      quickY(e.clientY - 190);
-    };
+    if (!isTouch) {
+      // Floating image cursor follow — desktop only
+      const quickX = gsap.quickTo(floating, "x", { duration: 0.6, ease: "power3" });
+      const quickY = gsap.quickTo(floating, "y", { duration: 0.6, ease: "power3" });
 
-    window.addEventListener("mousemove", onMouseMove);
+      const onMouseMove = (e: MouseEvent) => {
+        quickX(e.clientX - 140);
+        quickY(e.clientY - 190);
+      };
+
+      window.addEventListener("mousemove", onMouseMove);
+      cleanupMouse = () => window.removeEventListener("mousemove", onMouseMove);
+    }
 
     return () => {
-      window.removeEventListener("mousemove", onMouseMove);
+      if (cleanupMouse) cleanupMouse();
       ScrollTrigger.getAll().forEach((st) => {
         if (st.trigger === section) st.kill();
       });
@@ -97,6 +104,7 @@ export default function Lookbook() {
   }, []);
 
   const handleItemEnter = (i: number) => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     const floating = floatingRef.current;
     const img = floatingImgRef.current;
     if (!floating || !img) return;
@@ -105,6 +113,7 @@ export default function Lookbook() {
   };
 
   const handleItemLeave = () => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     const floating = floatingRef.current;
     if (!floating) return;
     gsap.to(floating, { opacity: 0, scale: 0.95, duration: 0.3 });
@@ -114,10 +123,18 @@ export default function Lookbook() {
     <section
       ref={sectionRef}
       style={{ background: "#07070A", padding: "120px 48px" }}
+      className="lookbook-section"
     >
-      {/* Floating image */}
+      <style>{`
+        @media (max-width: 768px) {
+          .lookbook-section { padding: 80px 24px !important; }
+        }
+      `}</style>
+
+      {/* Floating image — desktop only */}
       <div
         ref={floatingRef}
+        aria-hidden="true"
         style={{
           position: "fixed",
           width: "280px",
@@ -137,6 +154,7 @@ export default function Lookbook() {
           ref={floatingImgRef}
           src={WORKS[0].image}
           alt=""
+          aria-hidden="true"
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
       </div>
@@ -167,7 +185,7 @@ export default function Lookbook() {
         The Lookbook
       </h2>
 
-      {/* Grid */}
+      {/* Grid — 3 cols desktop, 2 cols at 768px, 1 col at 480px */}
       <div
         style={{
           display: "grid",
@@ -176,13 +194,6 @@ export default function Lookbook() {
         }}
         className="lookbook-grid"
       >
-        <style>{`
-          @media (max-width: 768px) {
-            .lookbook-grid {
-              grid-template-columns: 1fr !important;
-            }
-          }
-        `}</style>
         {WORKS.map((work, i) => (
           <div
             key={i}
@@ -191,6 +202,7 @@ export default function Lookbook() {
             }}
             onMouseEnter={() => handleItemEnter(i)}
             onMouseLeave={handleItemLeave}
+            className="lookbook-item"
             style={{
               padding: "32px 0",
               borderBottom: "1px solid #1C1C22",
@@ -213,8 +225,9 @@ export default function Lookbook() {
             >
               <Image
                 src={work.image}
-                alt={work.title}
+                alt={`${work.title} — ${work.category} by Oliver Wren, ${work.year}`}
                 fill
+                sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 33vw"
                 style={{ objectFit: "cover" }}
                 loading="lazy"
               />

@@ -37,6 +37,7 @@ export default function BookingForm() {
     outline: "none",
     transition: "border-color 0.3s ease",
     boxSizing: "border-box",
+    minHeight: "44px", // WCAG touch target minimum
   };
 
   const labelStyle: React.CSSProperties = {
@@ -287,6 +288,7 @@ export default function BookingForm() {
           {/* Submit */}
           <div className="booking-full">
             <button
+              type="button"
               onClick={handleSubmit}
               style={{
                 background: "transparent",
@@ -301,6 +303,7 @@ export default function BookingForm() {
                 cursor: "pointer",
                 transition: "background 0.3s ease, color 0.3s ease",
                 borderRadius: 0,
+                minHeight: "44px",
               }}
               onMouseEnter={(e) => {
                 (e.target as HTMLElement).style.background = "#3B5C35";

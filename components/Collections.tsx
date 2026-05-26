@@ -44,68 +44,80 @@ export default function Collections() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement[]>([]);
+  // Store VanillaTilt instances for cleanup
+  const tiltCardsRef = useRef<HTMLElement[]>([]);
 
   useEffect(() => {
     const section = sectionRef.current;
     const track = trackRef.current;
     if (!section || !track) return;
 
-    const isMobile = window.innerWidth < 768;
-    if (isMobile) return;
+    const isMobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+    const cards = cardsRef.current.filter(Boolean);
 
-    const cards = cardsRef.current;
+    if (!isMobile) {
+      // Horizontal scroll
+      const totalWidth = track.scrollWidth - window.innerWidth;
 
-    // Horizontal scroll
-    const totalWidth = track.scrollWidth - window.innerWidth;
+      gsap.to(track, {
+        x: -totalWidth,
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: `+=${totalWidth}`,
+          scrub: 1,
+          pin: true,
+          anticipatePin: 1,
+        },
+      });
 
-    const hsScroll = gsap.to(track, {
-      x: -totalWidth,
-      ease: "none",
-      scrollTrigger: {
-        trigger: section,
-        start: "top top",
-        end: `+=${totalWidth}`,
-        scrub: 1,
-        pin: true,
-        anticipatePin: 1,
-      },
-    });
+      // Card stagger in
+      cards.forEach((card, i) => {
+        gsap.fromTo(
+          card,
+          { opacity: 0, x: 60 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.8,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 80%",
+              toggleActions: "play none none reverse",
+            },
+            delay: i * 0.1,
+          }
+        );
+      });
 
-    // Card stagger in
-    cards.forEach((card, i) => {
-      gsap.fromTo(
-        card,
-        { opacity: 0, x: 60 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.8,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 80%",
-            toggleActions: "play none none reverse",
-          },
-          delay: i * 0.1,
-        }
-      );
-    });
-
-    // VanillaTilt
-    import("vanilla-tilt").then(({ default: VanillaTilt }) => {
-      cards.forEach((card) => {
-        VanillaTilt.init(card, {
-          max: 4,
-          scale: 1.02,
-          speed: 400,
-          glare: true,
-          "max-glare": 0.08,
+      // VanillaTilt — desktop only, never on touch devices
+      import("vanilla-tilt").then(({ default: VanillaTilt }) => {
+        cards.forEach((card) => {
+          VanillaTilt.init(card, {
+            max: 4,
+            scale: 1.02,
+            speed: 400,
+            glare: true,
+            "max-glare": 0.08,
+          });
+          tiltCardsRef.current.push(card);
         });
       });
-    });
+    }
 
     return () => {
-      hsScroll.scrollTrigger?.kill();
+      // Kill all ScrollTriggers attached to this section
+      ScrollTrigger.getAll().forEach((st) => {
+        if (st.trigger === section) st.kill();
+      });
+      // Destroy VanillaTilt instances
+      tiltCardsRef.current.forEach((el) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        if ((el as any).vanillaTilt) (el as any).vanillaTilt.destroy();
+      });
+      tiltCardsRef.current = [];
     };
   }, []);
 
@@ -128,7 +140,13 @@ export default function Collections() {
   return (
     <div id="collections">
       {/* Section header */}
-      <div style={{ padding: "80px 48px 0", background: "#07070A" }}>
+      <div style={{ padding: "80px 48px 0", background: "#07070A" }}
+        className="collections-header">
+        <style>{`
+          @media (max-width: 768px) {
+            .collections-header { padding: 64px 24px 0 !important; }
+          }
+        `}</style>
         <p
           style={{
             fontFamily: "var(--font-body)",
@@ -155,7 +173,7 @@ export default function Collections() {
         </h2>
       </div>
 
-      {/* Horizontal scroll container */}
+      {/* Horizontal scroll container — converted to vertical stack on mobile */}
       <div
         ref={sectionRef}
         style={{
@@ -167,6 +185,7 @@ export default function Collections() {
       >
         <div
           ref={trackRef}
+          className="collections-track"
           style={{
             display: "flex",
             width: "fit-content",
@@ -183,8 +202,9 @@ export default function Collections() {
               }}
               onMouseEnter={handleCardMouseEnter}
               onMouseLeave={handleCardMouseLeave}
+              className="collection-card"
               style={{
-                width: "clamp(280px, 380px, 380px)",
+                width: "clamp(280px, 30vw, 380px)",
                 height: "520px",
                 background: "#07070A",
                 flexShrink: 0,
@@ -196,12 +216,13 @@ export default function Collections() {
               {/* Background photograph */}
               <Image
                 src={col.image}
-                alt={col.name}
+                alt={`${col.name} collection — ${col.desc}`}
                 fill
+                sizes="(max-width: 768px) 100vw, 380px"
                 style={{ objectFit: "cover" }}
                 loading="lazy"
               />
-              {/* Gradient overlay — transparent at top, dark at bottom */}
+              {/* Gradient overlay */}
               <div
                 style={{
                   position: "absolute",

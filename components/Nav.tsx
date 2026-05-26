@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const linksRef = useRef<HTMLDivElement>(null);
 
@@ -31,8 +32,10 @@ export default function Nav() {
     );
   }, []);
 
-  // Magnetic effect
+  // Magnetic effect — desktop / pointer-fine only
   useEffect(() => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+
     const magneticEls = document.querySelectorAll<HTMLElement>("[data-magnetic]");
     const handlers: Array<{ el: HTMLElement; move: (e: MouseEvent) => void; leave: () => void }> = [];
 
@@ -70,99 +73,260 @@ export default function Nav() {
     };
   }, []);
 
+  // Lock body scroll when menu is open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
+
   return (
-    <nav
-      ref={navRef}
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 1000,
-        padding: "24px 48px",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        background: scrolled ? "rgba(7,7,10,0.9)" : "transparent",
-        backdropFilter: scrolled ? "blur(12px)" : "none",
-        transition: "background 0.4s ease, backdrop-filter 0.4s ease",
-      }}
-    >
-      {/* Wordmark */}
-      <div
+    <>
+      <style>{`
+        .nav-links-desktop {
+          display: flex;
+          align-items: center;
+          gap: 40px;
+        }
+        .nav-hamburger {
+          display: none;
+        }
+        @media (max-width: 768px) {
+          .nav-links-desktop {
+            display: none !important;
+          }
+          .nav-hamburger {
+            display: flex !important;
+          }
+          nav[data-wren-nav] {
+            padding: 20px 24px !important;
+          }
+        }
+      `}</style>
+
+      {/* Desktop + Mobile nav bar */}
+      <nav
+        ref={navRef}
+        data-wren-nav
+        role="navigation"
+        aria-label="Main navigation"
         style={{
-          fontFamily: "var(--font-display)",
-          fontSize: "15px",
-          letterSpacing: "0.3em",
-          color: "#E5E1D8",
-          fontWeight: 400,
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1000,
+          padding: "24px 48px",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          background: scrolled ? "rgba(7,7,10,0.9)" : "transparent",
+          backdropFilter: scrolled ? "blur(12px)" : "none",
+          transition: "background 0.4s ease, backdrop-filter 0.4s ease",
         }}
       >
-        WREN
-      </div>
+        {/* Wordmark */}
+        <div
+          style={{
+            fontFamily: "var(--font-display)",
+            fontSize: "15px",
+            letterSpacing: "0.3em",
+            color: "#E5E1D8",
+            fontWeight: 400,
+          }}
+        >
+          WREN
+        </div>
 
-      {/* Nav links + CTA */}
-      <div
-        ref={linksRef}
-        style={{ display: "flex", alignItems: "center", gap: "40px" }}
-      >
-        {["Collections", "Atelier", "Commission"].map((link) => (
+        {/* Desktop Nav links + CTA */}
+        <div ref={linksRef} className="nav-links-desktop">
+          {["Collections", "Atelier", "Commission"].map((link) => (
+            <a
+              key={link}
+              data-nav-item
+              href={`#${link.toLowerCase()}`}
+              style={{
+                fontFamily: "var(--font-body)",
+                fontWeight: 300,
+                fontSize: "12px",
+                letterSpacing: "0.15em",
+                textTransform: "uppercase",
+                color: "#C4BFB8",
+                textDecoration: "none",
+                transition: "color 0.3s ease",
+                opacity: 0,
+              }}
+              onMouseEnter={(e) =>
+                ((e.target as HTMLElement).style.color = "#E5E1D8")
+              }
+              onMouseLeave={(e) =>
+                ((e.target as HTMLElement).style.color = "#C4BFB8")
+              }
+            >
+              {link}
+            </a>
+          ))}
+
           <a
-            key={link}
             data-nav-item
-            href={`#${link.toLowerCase()}`}
+            href="#booking"
             style={{
               fontFamily: "var(--font-body)",
-              fontWeight: 300,
+              fontWeight: 400,
               fontSize: "12px",
-              letterSpacing: "0.15em",
-              textTransform: "uppercase",
-              color: "#C4BFB8",
-              textDecoration: "none",
-              transition: "color 0.3s ease",
+              letterSpacing: "0.1em",
+              border: "1px solid #3B5C35",
+              color: "#3B5C35",
+              background: "transparent",
+              padding: "10px 22px",
+              borderRadius: 0,
               opacity: 0,
+              textDecoration: "none",
+              display: "inline-block",
+              transition: "background 0.3s ease, color 0.3s ease",
             }}
-            onMouseEnter={(e) =>
-              ((e.target as HTMLElement).style.color = "#E5E1D8")
-            }
-            onMouseLeave={(e) =>
-              ((e.target as HTMLElement).style.color = "#C4BFB8")
-            }
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLElement).style.background = "#3B5C35";
+              (e.currentTarget as HTMLElement).style.color = "#E5E1D8";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.background = "transparent";
+              (e.currentTarget as HTMLElement).style.color = "#3B5C35";
+            }}
           >
-            {link}
+            Book Appointment
           </a>
-        ))}
+        </div>
 
-      <a  
-        data-nav-item
-        href="#booking"
+        {/* Mobile hamburger button */}
+        <button
+          className="nav-hamburger"
+          aria-label="Open navigation menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(true)}
+          style={{
+            background: "transparent",
+            border: "none",
+            padding: "8px",
+            cursor: "pointer",
+            flexDirection: "column",
+            gap: "6px",
+            alignItems: "flex-end",
+          }}
+        >
+          <span
+            style={{
+              display: "block",
+              width: "20px",
+              height: "1px",
+              backgroundColor: "#E5E1D8",
+            }}
+          />
+          <span
+            style={{
+              display: "block",
+              width: "14px",
+              height: "1px",
+              backgroundColor: "#E5E1D8",
+            }}
+          />
+          <span
+            style={{
+              display: "block",
+              width: "20px",
+              height: "1px",
+              backgroundColor: "#E5E1D8",
+            }}
+          />
+        </button>
+      </nav>
+
+      {/* Mobile fullscreen overlay menu */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation menu"
         style={{
-          fontFamily: "var(--font-body)",
-          fontWeight: 400,
-          fontSize: "12px",
-          letterSpacing: "0.1em",
-          border: "1px solid #3B5C35",
-          color: "#3B5C35",
-          background: "transparent",
-          padding: "10px 22px",
-          borderRadius: 0,
-          opacity: 0,
-          textDecoration: "none",
-          display: "inline-block",
-          transition: "background 0.3s ease, color 0.3s ease",
-        }}
-        onMouseEnter={(e) => {
-          (e.currentTarget as HTMLElement).style.background = "#3B5C35";
-          (e.currentTarget as HTMLElement).style.color = "#E5E1D8";
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLElement).style.background = "transparent";
-          (e.currentTarget as HTMLElement).style.color = "#3B5C35";
+          position: "fixed",
+          inset: 0,
+          backgroundColor: "#07070A",
+          zIndex: 1001,          // must exceed nav z-index (1000) so close button sits above the bar
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: menuOpen ? 1 : 0,
+          pointerEvents: menuOpen ? "auto" : "none",  // "all" is SVG-only; "auto" is correct for HTML
+          transition: "opacity 0.35s ease",
+          transform: menuOpen ? "translateY(0)" : "translateY(8px)",
         }}
       >
-        Book Appointment
-      </a>
+        {/* Close button */}
+        <button
+          aria-label="Close navigation menu"
+          onClick={closeMenu}
+          style={{
+            position: "absolute",
+            top: "20px",
+            right: "24px",
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
+            fontFamily: "var(--font-display)",
+            fontSize: "32px",
+            color: "#E5E1D8",
+            lineHeight: 1,
+            padding: "8px 12px",
+            opacity: 0.8,
+          }}
+        >
+          &#x00D7;
+        </button>
+
+        {/* Overlay nav links */}
+        <nav
+          aria-label="Mobile navigation"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "32px",
+          }}
+        >
+          {["Collections", "Atelier", "Commission"].map((link) => (
+            <a
+              key={link}
+              href={`#${link.toLowerCase()}`}
+              onClick={closeMenu}
+              style={{
+                fontFamily: "var(--font-display)",
+                fontStyle: "italic",
+                fontSize: "32px",
+                color: "#E5E1D8",
+                textDecoration: "none",
+                letterSpacing: "0.1em",
+              }}
+            >
+              {link}
+            </a>
+          ))}
+          <a
+            href="#booking"
+            onClick={closeMenu}
+            style={{
+              fontFamily: "var(--font-display)",
+              fontStyle: "italic",
+              fontSize: "32px",
+              color: "#E5E1D8",
+              textDecoration: "none",
+              letterSpacing: "0.1em",
+            }}
+          >
+            Book Appointment
+          </a>
+        </nav>
       </div>
-    </nav>
+    </>
   );
 }
