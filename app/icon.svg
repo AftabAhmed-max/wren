@@ -1,0 +1,5 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="12" fill="#07070A"/>
+  <rect x="2" y="2" width="60" height="60" rx="10" fill="none" stroke="#A8884A" stroke-width="1.5"/>
+  <text x="32" y="33" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="600" letter-spacing="-1" fill="#E5E1D8" text-anchor="middle" dominant-baseline="central">OW</text>
+</svg>
